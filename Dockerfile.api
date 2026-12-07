@@ -10,7 +10,7 @@ WORKDIR /app/backend
 
 # 先装依赖，源码变更时可复用这一层
 COPY backend/requirements.txt ./requirements.txt
-RUN pip install -r requirements.txt
+RUN pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 COPY backend/ ./
 RUN mkdir -p data
