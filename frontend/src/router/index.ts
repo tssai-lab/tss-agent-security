@@ -1,0 +1,53 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', redirect: '/dashboard' },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('../views/Dashboard.vue'),
+      meta: { title: '总览' },
+    },
+    {
+      path: '/assets',
+      name: 'assets',
+      component: () => import('../views/Assets.vue'),
+      meta: { title: '智能体资产' },
+    },
+    {
+      path: '/scan',
+      name: 'scan',
+      component: () => import('../views/Scan.vue'),
+      meta: { title: '静态扫描' },
+    },
+    {
+      path: '/redteam',
+      name: 'redteam',
+      component: () => import('../views/RedTeam.vue'),
+      meta: { title: '红队测试中心' },
+    },
+    {
+      path: '/events',
+      name: 'events',
+      component: () => import('../views/Events.vue'),
+      meta: { title: '事件与审计' },
+    },
+    {
+      path: '/governance',
+      name: 'governance',
+      component: () => import('../views/Governance.vue'),
+      meta: { title: '策略与审批' },
+    },
+    {
+      path: '/about',
+      name: 'about',
+      component: () => import('../views/About.vue'),
+      meta: { title: '关于与合规' },
+    },
+    { path: '/:pathMatch(.*)*', redirect: '/dashboard' },
+  ],
+})
+
+export default router

@@ -1,0 +1,55 @@
+# 独立前后端部署：web(nginx + Vue dist) 对外 8090，api(FastAPI) 仅在内网。
+# 在项目根目录执行：docker compose up -d --build
+# 可选的 .env（同目录）用于覆盖 LLM / CORS 等配置；不填则默认 mock，不联网。
+# 固定 compose 项目名，保证 SQLite 命名卷跨版本/跨目录复用。
+name: agent-security
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: agent-security-api:local
+    environment:
+      APP_ENV: ${APP_ENV:-demo}
+      # 使用命名卷持久化的绝对路径（4 个斜杠 = 绝对路径）
+      DATABASE_URL: sqlite:////app/backend/data/app.db
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+    volumes:
+      - agent_data:/app/backend/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    image: agent-security-web:local
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8090:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  agent_data:

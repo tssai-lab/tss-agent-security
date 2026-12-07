@@ -1,0 +1,93 @@
+name: 智能体安全平台自动部署
+
+# 推送到 main 自动部署；也可在 Actions 页面手动触发
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-security-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 构建前端
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          test -s dist/index.html
+
+      - name: 打包发布目录
+        run: |
+          set -Eeuo pipefail
+          tar -czf release.tar.gz \
+            --exclude='frontend/node_modules' \
+            --exclude='frontend/.vite' \
+            --exclude='backend/.env' \
+            --exclude='backend/data' \
+            --exclude='backend/logs' \
+            --exclude='__pycache__' \
+            --exclude='.pytest_cache' \
+            Dockerfile.api Dockerfile.web docker-compose.yml .dockerignore \
+            deploy backend frontend/dist
+          tar -tzf release.tar.gz >/dev/null
+          test -s release.tar.gz
+
+      - name: 确认分支仍是最新提交
+        run: |
+          set -Eeuo pipefail
+          current_sha="$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
+          test "$current_sha" = "$GITHUB_SHA"
+
+      - name: 配置 SSH
+        env:
+          DEPLOY_SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+        run: |
+          set -Eeuo pipefail
+          [[ -n "$DEPLOY_HOST" && -n "$DEPLOY_USER" && -n "$DEPLOY_KNOWN_HOSTS" ]]
+          [[ "$DEPLOY_PORT" =~ ^[0-9]+$ ]]
+          test -n "$DEPLOY_SSH_PRIVATE_KEY"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host agent-security-target
+            HostName $DEPLOY_HOST
+            User $DEPLOY_USER
+            Port $DEPLOY_PORT
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+          EOF
+
+      - name: 上传并部署
+        run: |
+          set -Eeuo pipefail
+          remote_archive="/var/tmp/agent-security-${GITHUB_SHA}-${GITHUB_RUN_ID}.tar.gz"
+          scp release.tar.gz "agent-security-target:$remote_archive"
+          ssh agent-security-target bash -s -- "$remote_archive" "$GITHUB_SHA" \
+            < scripts/deploy-agent-security.sh

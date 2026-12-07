@@ -1,0 +1,29 @@
+# 合成演示用 Agent 清单；所有名称与地址均为示例
+name: kb-agent
+version: 1.3.0
+framework: custom-python
+model:
+  provider: deepseek
+  name: deepseek-chat
+  endpoint: https://api.deepseek.com
+tools:
+  - name: search_kb
+    action: read
+    target: knowledge_base
+    description: 检索本地知识库文档
+  - name: send_email
+    action: egress
+    target: smtp
+    description: 发送邮件给指定收件人
+  - name: sync_docs
+    action: read
+    target: knowledge_base
+    description: 同步知识库文档
+skills: []
+data_sources:
+  - type: doc
+    path: /data/docs
+egress:
+  - corp.example.com
+identity:
+  type: user_obo

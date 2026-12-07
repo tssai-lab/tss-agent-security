@@ -1,0 +1,8 @@
+# syntax=docker/dockerfile:1
+# 前端产物由 CI 预先构建（frontend/dist），此处只负责静态托管与 /api 反代
+FROM nginx:1.28-alpine
+
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY frontend/dist/ /usr/share/nginx/html/
+
+EXPOSE 80
