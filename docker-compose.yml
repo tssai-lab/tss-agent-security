@@ -42,7 +42,8 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "8090:80"
+      # 仅绑定本机回环，由门户 nginx 反代，不直接对外
+      - "127.0.0.1:8090:80"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]

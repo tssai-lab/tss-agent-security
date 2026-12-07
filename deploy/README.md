@@ -4,15 +4,22 @@
 `api`(FastAPI) 仅在容器内网，Nginx 把 `/api` 同源反代到后端。默认 `mock` 模型、SQLite 持久化，
 不依赖统一前端，也不需要启动外部 Agent（agent-service）。
 
-## 拓扑
+## 拓扑（经门户反代，8090 不对外）
 
 ```
-浏览器 ──http://<server>:8090/──► web (nginx:80)
-                                    ├─ /        -> Vue dist（history 回退 index.html）
-                                    └─ /api/    -> api:8000（FastAPI）
+浏览器 ──http://<server>/agent-security/──► 门户 nginx (80, root /var/www)
+                                              └─ ^~ /agent-security/ -> 127.0.0.1:8090
+                                                                        │
+                                            web (nginx:80, 仅绑回环) ◄──┘
+                                              ├─ /        -> Vue dist（history 回退 index.html）
+                                              └─ /api/    -> api:8000（FastAPI）
 api (python:3.12) 不对外发布
    └─ 命名卷 agent-security_agent_data -> /app/backend/data（SQLite）
 ```
+
+前端构建 base 为 `/agent-security/`，所以资源与接口都在该前缀下；门户 nginx 把
+`/agent-security/` 剥前缀反代到本机 `8090`。因为 `ports` 是 `127.0.0.1:8090:80`，
+外网直连 8090 不可达，只有门户能转发进来。
 
 ## 本地/服务器手动部署
 
@@ -65,9 +72,32 @@ docker compose version
 mkdir -p /opt/agent-security
 ```
 
+## 挂到门户子路径（推荐）
+
+1. 找到门户 nginx（80 端口、`root /var/www`）的 server 块：
+   ```bash
+   nginx -T 2>/dev/null | grep -n "root /var/www"
+   ```
+2. 在该 `server { ... }` 内加入（参考 `deploy/portal-proxy.conf`）：
+   ```nginx
+   location ^~ /agent-security/ {
+       proxy_pass http://127.0.0.1:8090/;
+       proxy_http_version 1.1;
+       proxy_set_header Host $host;
+       proxy_set_header X-Real-IP $remote_addr;
+       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header X-Forwarded-Proto $scheme;
+       proxy_read_timeout 120s;
+       proxy_send_timeout 120s;
+       client_max_body_size 16m;
+   }
+   ```
+3. `nginx -t && systemctl reload nginx`，然后访问 `http://<门户>/agent-security/`。
+4. 门户卡片地址设为 `http://<门户>/agent-security/`（构建时可用 `AGENT_SECURITY_URL` 覆盖）。
+
 ## 端口与安全
 
-- 只对外暴露 `8090`；请在云安全组/防火墙放行该端口，`8000` 不对外。
+- `web` 只绑 `127.0.0.1:8090`，**不需要**在安全组放行 8090；用户只访问门户的 80。
 - ⚠️ 本 Demo **没有用户登录**，且存在写接口（审批决策、注册 Agent 返回 token）。
   公网暴露前建议至少加一层保护，例如在 `deploy/nginx.conf` 的 `server` 内加 Basic Auth：
   ```nginx

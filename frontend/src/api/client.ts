@@ -17,7 +17,8 @@ import type {
   ScanResult,
 } from './types'
 
-const BASE = '/api'
+// 跟随 Vite base：开发为 /api，生产挂在 /agent-security/api
+const BASE = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/api`
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(`${BASE}${path}`, {
