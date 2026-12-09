@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 202" width="920" height="202" role="img" aria-labelledby="title desc">
+  <title id="title">外部 Agent 的两种接入方式和审计复验</title>
+  <desc id="desc">SDK 模式由平台在线决策，SDK 执行并回报事件。HTTP 工具网关由平台统一决策、执行并留证。两种方式的事件均可按 call_id 回溯。</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#0b1f33"/><stop offset="1" stop-color="#163855"/>
+    </linearGradient>
+    <pattern id="dots" x="0" y="0" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#bcdfff" opacity=".17"/>
+    </pattern>
+  </defs>
+  <rect width="920" height="202" rx="14" fill="url(#background)"/>
+  <rect x="398" width="496" height="202" fill="url(#dots)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M422 57h37q12 0 12 12v20q0 12 12 12h40" stroke="#60c9f1"/>
+    <path d="M422 145h37q12 0 12-12v-20q0-12 12-12h40" stroke="#67d6ba"/>
+    <path d="m516 95 7 6-7 6" stroke="#cdeaff"/>
+  </g>
+  <g fill="#122e47" stroke="#365670">
+    <rect x="22" y="19" width="400" height="76" rx="10"/>
+    <rect x="22" y="107" width="400" height="76" rx="10"/>
+    <rect x="534" y="46" width="364" height="110" rx="12" fill="#102a43" stroke="#446b86"/>
+  </g>
+  <g stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(40 36)">
+      <rect width="42" height="42" rx="10" fill="#173f5c" stroke="none"/>
+      <path d="m15 16-5 5 5 5m12-10 5 5-5 5m-4-14-4 18" stroke="#77d8ff"/>
+    </g>
+    <g transform="translate(40 124)">
+      <rect width="42" height="42" rx="10" fill="#163f43" stroke="none"/>
+      <g stroke="#84e2cf"><rect x="11" y="11" width="20" height="8" rx="2"/><rect x="11" y="23" width="20" height="8" rx="2"/><path d="M15 15h2m-2 12h2"/></g>
+    </g>
+    <g transform="translate(555 70)">
+      <path d="M22 3 40 10v12c0 11-8 18-18 23C12 40 4 33 4 22V10z" fill="#153b51" stroke="#83dcf2"/>
+      <path d="m14 23 6 6 11-13" stroke="#a7f3df" stroke-width="2.5"/>
+    </g>
+  </g>
+  <g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <g fill="#f1f8ff" font-size="21" font-weight="650">
+      <text x="99" y="52">SDK 插桩</text>
+      <text x="99" y="140">HTTP 工具网关</text>
+      <text x="617" y="92" font-size="25">审计复验</text>
+    </g>
+    <g fill="#c2d7e6" font-size="16">
+      <text x="99" y="77">平台在线决策，SDK 执行并回报事件</text>
+      <text x="99" y="165">网关统一决策、执行并留证</text>
+      <text x="617" y="121">按 call_id 回溯，校验事件哈希链</text>
+    </g>
+  </g>
+</svg>

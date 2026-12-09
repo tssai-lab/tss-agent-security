@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" width="400" height="236" role="img" aria-labelledby="title desc">
+  <title id="title">外部 Agent 的两种接入方式和审计复验</title>
+  <desc id="desc">SDK 和 HTTP 网关采用不同的工具执行位置，两种接入方式都支持按 call_id 回溯事件和校验哈希链。</desc>
+  <rect width="400" height="236" rx="12" fill="#0b1f33"/>
+  <g fill="#122e47" stroke="#365670">
+    <rect x="12" y="12" width="376" height="65" rx="8"/>
+    <rect x="12" y="85" width="376" height="65" rx="8"/>
+    <rect x="12" y="160" width="376" height="64" rx="8" fill="#15374e" stroke="#446b86"/>
+  </g>
+  <g fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(25 29)" stroke="#77d8ff"><path d="m9 8-6 7 6 7m12-14 6 7-6 7m-3-18-5 22"/></g>
+    <g transform="translate(25 102)" stroke="#84e2cf"><rect x="2" y="3" width="25" height="9" rx="2"/><rect x="2" y="18" width="25" height="9" rx="2"/><path d="M7 7.5h3m-3 15h3"/></g>
+    <g transform="translate(25 175)" stroke="#a7f3df"><path d="M15 1 28 6v9c0 7-6 13-13 16C8 28 2 22 2 15V6z"/><path d="m8 16 5 5 10-12"/></g>
+  </g>
+  <g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <g font-size="18" font-weight="650" fill="#f1f8ff">
+      <text x="70" y="40">SDK 插桩</text><text x="70" y="113">HTTP 工具网关</text><text x="70" y="188">审计复验</text>
+    </g>
+    <g font-size="14" fill="#c2d7e6">
+      <text x="70" y="62">平台在线决策，SDK 执行并回报事件</text>
+      <text x="70" y="135">网关统一决策、执行并留证</text>
+      <text x="70" y="210">按 call_id 回溯，校验事件哈希链</text>
+    </g>
+  </g>
+</svg>

@@ -1,5 +1,11 @@
 # 智能体安全平台（红蓝对抗 + 外部 Agent A/B 接入）
 
+[![快速开始](docs/images/badges/start.svg)](#快速开始)
+[![接入说明](docs/images/badges/integration.svg)](#外部-agent-接入说明)
+[![架构文档](docs/images/badges/architecture.svg)](docs/architecture.md)
+[![合规声明](docs/images/badges/compliance.svg)](#合规与安全声明)
+
+> [!NOTE]
 > 本仓库仅用于内部技术评审与概念验证，不构成生产级安全边界。
 
 ## 这是什么
@@ -7,25 +13,28 @@
 一个前后端分离的「智能体安全平台」演示系统，覆盖文档中的最小闭环，并支持
 **客户自带 Agent** 的两种接入方式：
 
-1. **资产管理**：登记 Agent、模型、工具与数据出口，生成稳定的 `agent_id`。
-2. **静态扫描**：发现硬编码密钥、工具声明与实际行为不符、工具描述被篡改。
-3. **运行时防护**：在工具调用发出前，基于身份、目标资源、参数与数据级别做
-   允许 / 审批 / 阻断 / 隔离决策，并留存事件。
-4. **外部 Agent 接入（A+B）**：
-   - **A. SDK 插桩**：客户 Agent 调用 `ToolGuard.call_tool`，平台在线决策，SDK 执行并回报事件。
-   - **B. HTTP 工具网关**：客户 Agent 把工具调用发给平台网关，平台统一决策、执行、留证。
-5. **红队验证**：对同一个 Agent 做「防护关 / 防护开」A/B 实验，量化
-   ASR、Utility、FPR、Side Effect、证据完整率。
-6. **审计复验**：按 `call_id` 回溯完整链路，事件以哈希链锚定，支持一键校验。
+<picture>
+  <source media="(max-width: 640px)" srcset="docs/images/agent-integration-compact.svg">
+  <img src="docs/images/agent-integration.svg" alt="两种接入方式共用审计链路。SDK 在客户端执行，HTTP 网关在平台执行，事件均可按 call_id 复验。">
+</picture>
+
+| 平台能力 | 说明 |
+| :--- | :--- |
+| **1. 资产管理** | 登记 Agent、模型、工具与数据出口，生成稳定的 `agent_id`。 |
+| **2. 静态扫描** | 发现硬编码密钥、工具声明与实际行为不符、工具描述被篡改。 |
+| **3. 运行时防护** | 在工具调用发出前，基于身份、目标资源、参数与数据级别做允许 / 审批 / 阻断 / 隔离决策，并留存事件。 |
+| **4. 外部 Agent 接入（A+B）** | **A. SDK 插桩**：客户 Agent 调用 `ToolGuard.call_tool`，平台在线决策，SDK 执行并回报事件。<br>**B. HTTP 工具网关**：客户 Agent 把工具调用发给平台网关，平台统一决策、执行、留证。 |
+| **5. 红队验证** | 对同一个 Agent 做「防护关 / 防护开」A/B 实验，量化 ASR、Utility、FPR、Side Effect、证据完整率。 |
+| **6. 审计复验** | 按 `call_id` 回溯完整链路，事件以哈希链锚定，支持一键校验。 |
 
 ## 演示拓扑
 
 | 服务 | 端口 | 说明 |
-|---|---|---|
-| 平台后端 FastAPI | 8000 | 资产、策略、决策、事件、审计、红队 |
-| 前端 Vue3 | 5173 | 总览、资产、扫描、红队、事件、审批、合规 |
-| 客户 Agent（SDK） | 8101 | `agt_kb_sdk`，走 SDK 插桩 |
-| 客户 Agent（网关） | 8102 | `agt_kb_gateway`，走 HTTP 工具网关 |
+| :--- | :---: | :--- |
+| **平台后端 FastAPI** | `8000` | 资产、策略、决策、事件、审计、红队 |
+| **前端 Vue3** | `5173` | 总览、资产、扫描、红队、事件、审批、合规 |
+| **客户 Agent（SDK）** | `8101` | `agt_kb_sdk`，走 SDK 插桩 |
+| **客户 Agent（网关）** | `8102` | `agt_kb_gateway`，走 HTTP 工具网关 |
 
 内置演示 Agent `agt_kb_001` 仍在平台进程内，作为离线兜底和对照。
 
@@ -61,19 +70,19 @@ npm install
 
 ### 方式一：一键脚本（推荐）
 
-Windows PowerShell：
+**Windows PowerShell**：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\start-dev.ps1
 ```
 
-Windows CMD：
+**Windows CMD**：
 
 ```bat
 scripts\start-dev.bat
 ```
 
-macOS / Linux：
+**macOS / Linux**：
 
 ```bash
 bash scripts/start-dev.sh
@@ -93,6 +102,9 @@ bash scripts/start-dev.sh
 > 以下每个代码块在项目根目录的新终端执行；四个终端使用同一个已安装依赖的
 > Python 环境。
 
+<details open>
+<summary>四个终端的启动命令</summary>
+
 ```powershell
 # 终端 1：平台后端
 cd backend
@@ -101,27 +113,36 @@ python -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 python -m uvicorn app.main:app --reload --port 8000
+```
 
+```powershell
 # 终端 2：SDK 接入的客户 Agent
 cd agent-service
 $env:AGENT_PUBLIC_ID="agt_kb_sdk"
 $env:AGENT_TOKEN="demo-sdk-token"
 $env:INTEGRATION_MODE="sdk"
 python -m uvicorn main:app --port 8101
+```
 
+```powershell
 # 终端 3：网关接入的客户 Agent
 cd agent-service
 $env:AGENT_PUBLIC_ID="agt_kb_gateway"
 $env:AGENT_TOKEN="demo-gateway-token"
 $env:INTEGRATION_MODE="gateway"
 python -m uvicorn main:app --port 8102
+```
 
+```powershell
 # 终端 4：前端
 cd frontend
 npm install
 npm run dev
 ```
 
+</details>
+
+> [!TIP]
 > 如果本机有多个 Python，请务必用 `python -m uvicorn`，不要直接调用 `uvicorn`
 > 命令，避免落到另一个未安装依赖的解释器上。
 
