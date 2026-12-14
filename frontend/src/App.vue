@@ -63,8 +63,8 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { api } from './api/client'
-import type { Health } from './api/types'
+import { api } from './shared/api/client'
+import type { Health } from './shared/api/types'
 
 const route = useRoute()
 const health = ref<Health | null>(null)

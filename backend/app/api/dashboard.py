@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from ..db import get_db
-from ..models import (
+from ..shared.db import get_db
+from ..shared.models import (
     Agent,
     Approval,
     Event,
@@ -15,8 +15,8 @@ from ..models import (
     Policy,
     Tool,
 )
-from ..services.redteam import build_report, list_experiments
-from .common import get_agent
+from ..red.services.redteam import build_report, list_experiments
+from ..blue.api.common import get_agent
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 

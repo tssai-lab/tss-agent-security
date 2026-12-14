@@ -259,7 +259,7 @@ def check_node_licenses() -> None:
 
 def check_synthetic_markers() -> None:
     seed = BACKEND / "app" / "seed.py"
-    about = FRONTEND / "src" / "views" / "About.vue"
+    about = FRONTEND / "src" / "modules" / "blue" / "views" / "About.vue"
     problems = []
     if not seed.exists() or "合成" not in seed.read_text(encoding="utf-8"):
         problems.append("种子数据未标注合成")

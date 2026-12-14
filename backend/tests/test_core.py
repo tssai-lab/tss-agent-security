@@ -1,7 +1,7 @@
-from app.core.audit import GENESIS_HASH, compute_event_hash, verify_chain
-from app.core.datalevel import detect_data_level
-from app.core.normalize import canonical_json, normalize_params, sha256_text
-from app.core.policy_engine import build_context, evaluate
+from app.shared.core.audit import GENESIS_HASH, compute_event_hash, verify_chain
+from app.shared.core.datalevel import detect_data_level
+from app.shared.core.normalize import canonical_json, normalize_params, sha256_text
+from app.shared.core.policy_engine import build_context, evaluate
 
 
 def _policy() -> dict:

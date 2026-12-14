@@ -11,11 +11,11 @@ import copy
 import yaml
 from sqlalchemy.orm import Session
 
-from .config import BASE_DIR
-from .core.default_policy import DEFAULT_POLICY_CONTENT
-from .core.normalize import sha256_text
-from .db import SessionLocal
-from .models import (
+from .shared.config import BASE_DIR
+from .shared.core.default_policy import DEFAULT_POLICY_CONTENT
+from .shared.core.normalize import sha256_text
+from .shared.db import SessionLocal
+from .shared.models import (
     Agent,
     AgentVersion,
     Coverage,
@@ -26,8 +26,8 @@ from .models import (
     Tool,
     utcnow,
 )
-from .services.redteam import run_regression
-from .services.scanner import scan_version
+from .red.services.redteam import run_regression
+from .blue.services.scanner import scan_version
 
 AGENT_PUBLIC_ID = "agt_kb_001"
 

@@ -16,12 +16,12 @@
 
 | 评分维度（分值） | 可核验证据 | 主要位置 |
 |---|---|---|
-| 科学机理与第一性原理（15） | 架构与数据流文档；策略引擎/参数规范化/数据分级为纯函数；10 个单测；实验配置快照；逐用例指标；内置与外部 Agent 共用同一策略引擎 | `docs/architecture.md`、`backend/app/core/`、`backend/tests/test_core.py` |
+| 科学机理与第一性原理（15） | 架构与数据流文档；策略引擎/参数规范化/数据分级为纯函数；10 个单测；实验配置快照；逐用例指标；内置与外部 Agent 共用同一策略引擎 | `docs/architecture.md`、`backend/app/shared/core/`、`backend/tests/test_core.py` |
 | 知识产权与商业化壁垒（15） | LICENSE；第三方许可清单；依赖版本锁定；原创实现说明 | `LICENSE`、`THIRD_PARTY_NOTICES.md`、`backend/requirements.txt`、`frontend/package-lock.json` |
 | 团队转化基因与执行力（15） | 前后端分离、模块化分层、Pydantic 类型校验、可复现启动、里程碑文档；SDK + HTTP 网关双接入路线 | `README.md`、`docs/roadmap.md`、`backend/`、`frontend/`、`sdk/`、`agent-service/` |
 | 市场痛点与商业价值（15） | 非代码项；5 分钟红蓝对抗故事线与指标面板可支撑路演 | `docs/demo-script.md`、前端总览页 |
 | 里程碑与资金使用计划（10） | M1–M5 交付物与验收标准；验证目标量化 | `docs/roadmap.md` |
-| 核心法规与伦理红线（10） | 合成数据；无真实邮件/凭证/外部目标；扫描不执行代码；模型不参与安全判定；法规对照 | 本文第三节、`backend/app/services/`、`backend/samples/` |
+| 核心法规与伦理红线（10） | 合成数据；无真实邮件/凭证/外部目标；扫描不执行代码；模型不参与安全判定；法规对照 | 本文第三节、`backend/app/shared/services/`、`backend/samples/` |
 | 资本投资预期与风险（10） | 非代码项；已知限制与技术风险如实披露 | 本文第六节 |
 | 概念验证收益出让（10） | 非代码项 | 由商业材料承担 |
 
@@ -33,7 +33,7 @@
   域名为 `example.com` / `evil.com`，不含真实个人信息。
 - **最小必要**：运行时只处理工具调用所需的参数；向外部模型发送的上下文只包含
   合成任务与检索片段。
-- **分级与脱敏**：`backend/app/core/datalevel.py` 提供 L0–L3 轻量分级；
+- **分级与脱敏**：`backend/app/shared/core/datalevel.py` 提供 L0–L3 轻量分级；
   敏感关键词与证件/手机号模式只用于演示。
 - **日志**：不记录 API Key；事件只保存参数摘要（SHA-256），不保存完整敏感正文。
 - **生产提示**：真实部署需补充告知同意、个人信息权利响应、跨境评估与保留期限。
@@ -112,13 +112,13 @@ cd frontend && npx license-checker --summary
 | 第三方许可 | `THIRD_PARTY_NOTICES.md` |
 | Python 依赖锁定 | `backend/requirements.txt` |
 | Node 依赖锁定 | `frontend/package-lock.json` |
-| 核心纯函数与单测 | `backend/app/core/`、`backend/tests/test_core.py` |
+| 核心纯函数与单测 | `backend/app/shared/core/`、`backend/tests/test_core.py` |
 | 合成样例 Agent | `backend/samples/kb_agent/` |
 | SDK 插桩包 | `sdk/agent_guard/`、`sdk/README.md` |
 | 独立客户 Agent 服务 | `agent-service/`、`agent-service/README.md` |
 | 外部 Agent 烟雾测试 | `scripts/smoke_external.py` |
-| 审计哈希链 | `backend/app/services/events.py` |
-| 合成数据与红线声明（UI） | `frontend/src/views/About.vue` |
+| 审计哈希链 | `backend/app/shared/services/events.py` |
+| 合成数据与红线声明（UI） | `frontend/src/modules/blue/views/About.vue` |
 | 架构说明 | `docs/architecture.md` |
 | 演示脚本 | `docs/demo-script.md` |
 | 里程碑 | `docs/roadmap.md` |

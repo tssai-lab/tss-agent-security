@@ -5,9 +5,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import agents, approvals, dashboard, events, external, policies, redteam
-from .config import settings
-from .db import init_db
+from .api import dashboard
+from .blue.api import agents, approvals, events, external, policies
+from .red.api import redteam
+from .shared.config import settings
+from .shared.db import init_db
 from .seed import seed_if_empty
 
 
